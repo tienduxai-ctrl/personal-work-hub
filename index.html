@@ -1,0 +1,151 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Personal Work Hub</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Dieu huong chinh">
+      <div class="brand">
+        <div class="brand-mark">PW</div>
+        <div>
+          <strong>Personal Work</strong>
+          <span>Quan ly du an ca nhan</span>
+        </div>
+      </div>
+      <nav class="nav-list">
+        <a href="#overview" class="nav-item active">Tong quan</a>
+        <a href="#projects" class="nav-item">Du an</a>
+        <a href="#tasks" class="nav-item">Cong viec</a>
+        <a href="#goals" class="nav-item">Muc tieu</a>
+      </nav>
+      <div class="sidebar-note">
+        <span>Du lieu luu tren trinh duyet cua ban.</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Hom nay</p>
+          <h1>Bang dieu khien cong viec</h1>
+        </div>
+        <div class="top-actions">
+          <button class="ghost-button" id="exportBtn" type="button">Xuat JSON</button>
+          <button class="primary-button" id="quickAddBtn" type="button">Them viec</button>
+        </div>
+      </header>
+
+      <section id="overview" class="stats-grid" aria-label="Thong ke tong quan">
+        <article class="stat-panel">
+          <span>Du an dang mo</span>
+          <strong id="openProjects">0</strong>
+        </article>
+        <article class="stat-panel">
+          <span>Viec can lam</span>
+          <strong id="todoTasks">0</strong>
+        </article>
+        <article class="stat-panel">
+          <span>Dang thuc hien</span>
+          <strong id="activeTasks">0</strong>
+        </article>
+        <article class="stat-panel accent">
+          <span>Hoan thanh</span>
+          <strong id="doneTasks">0</strong>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <section id="projects" class="panel large-panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Du an sap toi</p>
+              <h2>Ke hoach cong viec</h2>
+            </div>
+            <button class="text-button" id="addProjectBtn" type="button">+ Du an</button>
+          </div>
+          <div id="projectList" class="project-list"></div>
+        </section>
+
+        <section id="goals" class="panel">
+          <div class="section-head compact">
+            <div>
+              <p class="eyebrow">Muc tieu</p>
+              <h2>Dich den</h2>
+            </div>
+            <button class="text-button" id="addGoalBtn" type="button">+ Muc tieu</button>
+          </div>
+          <div id="goalList" class="goal-list"></div>
+        </section>
+      </section>
+
+      <section id="tasks" class="panel board-panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Cong viec</p>
+            <h2>Bang trang thai</h2>
+          </div>
+          <div class="filters" role="group" aria-label="Loc cong viec">
+            <button class="filter active" data-filter="all" type="button">Tat ca</button>
+            <button class="filter" data-filter="high" type="button">Uu tien cao</button>
+            <button class="filter" data-filter="today" type="button">Hom nay</button>
+          </div>
+        </div>
+        <div class="task-board" id="taskBoard"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="itemDialog" class="dialog">
+    <form method="dialog" id="itemForm" class="dialog-form">
+      <div class="dialog-head">
+        <h3 id="dialogTitle">Them viec</h3>
+        <button class="icon-button" value="cancel" aria-label="Dong" type="submit">x</button>
+      </div>
+      <input type="hidden" id="itemType" />
+      <label>Tieu de
+        <input id="titleInput" required maxlength="80" />
+      </label>
+      <label>Mo ta
+        <textarea id="descriptionInput" rows="3" maxlength="240"></textarea>
+      </label>
+      <div class="form-row task-only">
+        <label>Du an
+          <select id="projectInput"></select>
+        </label>
+        <label>Uu tien
+          <select id="priorityInput">
+            <option value="low">Thap</option>
+            <option value="medium">Vua</option>
+            <option value="high">Cao</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row task-only">
+        <label>Han
+          <input id="dueInput" type="date" />
+        </label>
+        <label>Trang thai
+          <select id="statusInput">
+            <option value="todo">Can lam</option>
+            <option value="doing">Dang lam</option>
+            <option value="done">Xong</option>
+          </select>
+        </label>
+      </div>
+      <label class="progress-only">Tien do (%)
+        <input id="progressInput" type="range" min="0" max="100" value="20" />
+      </label>
+      <div class="dialog-actions">
+        <button class="ghost-button" value="cancel" type="submit">Huy</button>
+        <button class="primary-button" id="saveBtn" value="default" type="submit">Luu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
