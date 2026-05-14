@@ -22,8 +22,18 @@
         <a href="#tasks" class="nav-item">Cong viec</a>
         <a href="#goals" class="nav-item">Muc tieu</a>
       </nav>
+      <div class="sync-panel" aria-label="Dong bo Google Sheets">
+        <label for="syncUrlInput">Google Sheets Web App URL</label>
+        <input id="syncUrlInput" placeholder="Dan URL Apps Script" />
+        <div class="sync-actions">
+          <button class="sidebar-button" id="saveSyncUrlBtn" type="button">Luu URL</button>
+          <button class="sidebar-button" id="pullSyncBtn" type="button">Tai ve</button>
+          <button class="sidebar-button primary" id="pushSyncBtn" type="button">Day len</button>
+        </div>
+        <p id="syncStatus">Chua cau hinh dong bo.</p>
+      </div>
       <div class="sidebar-note">
-        <span>Du lieu luu tren trinh duyet cua ban.</span>
+        <span>Du lieu luu tren trinh duyet va co the dong bo qua Google Sheets.</span>
       </div>
     </aside>
 

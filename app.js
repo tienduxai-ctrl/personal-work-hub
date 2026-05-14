@@ -1,7 +1,9 @@
 ﻿const storeKey = 'personal-work-hub-v1';
+const syncUrlKey = 'personal-work-hub-sync-url';
 const todayISO = new Date().toISOString().slice(0, 10);
 
 const starterData = {
+  updatedAt: new Date().toISOString(),
   projects: [
     { id: crypto.randomUUID(), title: 'Ra mat website ca nhan', description: 'Chuan bi noi dung, hinh anh, danh sach dich vu va lich dang bai.', progress: 35 },
     { id: crypto.randomUUID(), title: 'Ke hoach kinh doanh Q2', description: 'Gom cac dau viec ve san pham, khach hang, doanh thu va van hanh.', progress: 20 }
@@ -32,20 +34,31 @@ const priorityInput = document.querySelector('#priorityInput');
 const dueInput = document.querySelector('#dueInput');
 const statusInput = document.querySelector('#statusInput');
 const progressInput = document.querySelector('#progressInput');
+const syncUrlInput = document.querySelector('#syncUrlInput');
+const syncStatus = document.querySelector('#syncStatus');
+
+syncUrlInput.value = localStorage.getItem(syncUrlKey) || '';
 
 function loadData() {
   const saved = localStorage.getItem(storeKey);
   if (!saved) return starterData;
   try {
     const parsed = JSON.parse(saved);
-    return { projects: [], goals: [], tasks: [], ...parsed };
+    return { updatedAt: new Date().toISOString(), projects: [], goals: [], tasks: [], ...parsed };
   } catch {
     return starterData;
   }
 }
 
-function saveData() {
+function saveData(options = {}) {
+  if (options.touch !== false) {
+    data.updatedAt = new Date().toISOString();
+  }
   localStorage.setItem(storeKey, JSON.stringify(data));
+}
+
+function setSyncStatus(message) {
+  syncStatus.textContent = message;
 }
 
 function escapeHTML(value) {
@@ -229,6 +242,9 @@ document.addEventListener('click', event => {
   if (target.id === 'addProjectBtn') openDialog('project');
   if (target.id === 'addGoalBtn') openDialog('goal');
   if (target.id === 'exportBtn') exportData();
+  if (target.id === 'saveSyncUrlBtn') saveSyncUrl();
+  if (target.id === 'pullSyncBtn') pullFromCloud();
+  if (target.id === 'pushSyncBtn') pushToCloud();
 
   const filter = target.dataset.filter;
   if (filter) {
@@ -275,6 +291,69 @@ function exportData() {
   anchor.download = `personal-work-hub-${todayISO}.json`;
   anchor.click();
   URL.revokeObjectURL(url);
+}
+
+function saveSyncUrl() {
+  const url = syncUrlInput.value.trim();
+  if (!url) {
+    localStorage.removeItem(syncUrlKey);
+    setSyncStatus('Da xoa URL dong bo.');
+    return;
+  }
+  localStorage.setItem(syncUrlKey, url);
+  setSyncStatus('Da luu URL dong bo.');
+}
+
+function getSyncUrl() {
+  return syncUrlInput.value.trim() || localStorage.getItem(syncUrlKey) || '';
+}
+
+async function requestCloud(payload) {
+  const url = getSyncUrl();
+  if (!url) {
+    setSyncStatus('Hay dan URL Apps Script truoc.');
+    throw new Error('Missing sync URL');
+  }
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json();
+  if (!result.ok) {
+    throw new Error(result.error || 'Sync failed');
+  }
+  return result;
+}
+
+async function pushToCloud() {
+  try {
+    saveSyncUrl();
+    setSyncStatus('Dang day du lieu len Google Sheets...');
+    const result = await requestCloud({ action: 'save', data });
+    setSyncStatus(`Da day len luc ${new Date(result.updatedAt).toLocaleString('vi-VN')}.`);
+  } catch (error) {
+    setSyncStatus(`Loi day len: ${error.message}`);
+  }
+}
+
+async function pullFromCloud() {
+  try {
+    saveSyncUrl();
+    setSyncStatus('Dang tai du lieu tu Google Sheets...');
+    const result = await requestCloud({ action: 'load' });
+    if (!result.data) {
+      setSyncStatus('Google Sheets chua co du lieu. Hay bam Day len tu may co du lieu truoc.');
+      return;
+    }
+    data = { updatedAt: new Date().toISOString(), projects: [], goals: [], tasks: [], ...result.data };
+    saveData({ touch: false });
+    render();
+    setSyncStatus(`Da tai ve luc ${new Date(result.updatedAt || data.updatedAt).toLocaleString('vi-VN')}.`);
+  } catch (error) {
+    setSyncStatus(`Loi tai ve: ${error.message}`);
+  }
 }
 
 render();
